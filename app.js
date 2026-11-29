@@ -1178,23 +1178,35 @@ function mapAuthErrorHu(code) {
 // 11. ESEMÉNYKEZELŐK INICIALIZÁLÁSA
 // ----------------------------------------------------------------------------
 function initUIEvents() {
-  // Lábléc év
-  $("footer-year").textContent = String(new Date().getFullYear());
+  // Lábléc év (akkor sem áll le a kód, ha hiányozna a span)
+  const footerYear = $("footer-year");
+  if (footerYear) footerYear.textContent = String(new Date().getFullYear());
 
-  // Mobil menü
-  $("mobile-menu-btn")?.addEventListener("click", () => {
-    $("mobile-menu").classList.toggle("hidden");
-  });
-  document.querySelectorAll(".mobile-nav-link").forEach((link) => {
-    link.addEventListener("click", () => $("mobile-menu").classList.add("hidden"));
-  });
-  // "Kik vagyunk?" kártyák érintéses nyitása/csukása mobilon
-  document.querySelectorAll(".pillar-card").forEach((card) => {
-    card.addEventListener("click", (e) => {
-      if (e.target.closest("a")) return;
-      card.classList.toggle("is-expanded");
+  // Mobil menü nyitás, zárás és mellékattintás kezelése
+  const mobileMenuBtn = $("mobile-menu-btn");
+  const mobileMenu = $("mobile-menu");
+
+  if (mobileMenuBtn && mobileMenu) {
+    mobileMenuBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const isOpen = !mobileMenu.classList.toggle("hidden");
+      mobileMenuBtn.setAttribute("aria-expanded", String(isOpen));
     });
-  });
+
+    document.querySelectorAll(".mobile-nav-link").forEach((link) => {
+      link.addEventListener("click", () => {
+        mobileMenu.classList.add("hidden");
+        mobileMenuBtn.setAttribute("aria-expanded", "false");
+      });
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!mobileMenu.classList.contains("hidden") && !e.target.closest("#public-view header")) {
+        mobileMenu.classList.add("hidden");
+        mobileMenuBtn.setAttribute("aria-expanded", "false");
+      }
+    });
+  }
   // Görgetéses reveal animáció
   const observer = new IntersectionObserver(
     (entries) => {
@@ -1714,7 +1726,12 @@ function initExtraAnimations() {
 // ----------------------------------------------------------------------------
 applyThemeToDOM(DEFAULT_THEME);
 renderLogos();
-initExtraAnimations();
+try {
+  initExtraAnimations();
+} catch (err) {
+  console.error("Animáció inicializálási hiba:", err);
+}
+initUIEvents();
 initUIEvents();
 startPublicListeners();
 handleRoute();
