@@ -604,3 +604,8 @@ html.js-anim-ready .reveal.visible {
   box-shadow: none !important;
   border: none !important;
 }
+.floating-nav,
+#mobile-menu,
+#mobile-menu-btn {
+  pointer-events: auto;
+}
