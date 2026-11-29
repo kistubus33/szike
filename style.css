@@ -433,3 +433,163 @@ input[type="color"].color-swatch::-webkit-color-swatch {
   grid-template-rows: 1fr;
   opacity: 1;
 }
+/* ==========================================================================
+   EXTRA ANIMÁCIÓK: SZIKE Preloader + Görgetésre reagáló effektek
+   ========================================================================== */
+/* --- 1. SZIKE Kézírásos Logó Preloader (Fehér háttér + Z-tengelyes kizoomolás) --- */
+#szike-preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background-color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow: hidden;
+  perspective: 800px;
+  transition: opacity 0.55s ease 0.2s;
+  will-change: opacity;
+}
+
+#szike-preloader.preloader-done {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.preloader-handwrite-svg {
+  width: min(360px, 82vw);
+  height: auto;
+  overflow: visible;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    transform 0.78s cubic-bezier(0.7, 0, 0.2, 1),
+    opacity 0.5s ease 0.14s;
+  will-change: transform, opacity;
+}
+
+#szike-preloader.preloader-done .preloader-handwrite-svg {
+  transform: translate3d(0, 0, 520px) scale(1.8);
+  opacity: 0;
+}
+
+.hw-ghost path,
+.hw-ink path {
+  fill: none;
+  stroke-width: 6.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hw-ghost path {
+  stroke: rgba(0, 0, 0, 0.13);
+}
+
+.hw-ink path {
+  stroke: #000000;
+}
+
+.hw-dot-shape {
+  stroke-width: 8 !important;
+}
+
+/* Betűről betűre íródó animáció (kezdő pötty nélkül) */
+.hw-stroke {
+  stroke-dasharray: 102;
+  stroke-dashoffset: 102;
+  opacity: 0;
+  animation-name: szikeHandwrite;
+  animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
+  animation-fill-mode: forwards;
+}
+
+.hw-s   { animation-duration: 0.46s; animation-delay: 0.10s; }
+.hw-z   { animation-duration: 0.34s; animation-delay: 0.50s; }
+.hw-i   { animation-duration: 0.22s; animation-delay: 0.80s; }
+.hw-k1  { animation-duration: 0.20s; animation-delay: 0.98s; }
+.hw-k2  { animation-duration: 0.34s; animation-delay: 1.14s; }
+.hw-e   { animation-duration: 0.36s; animation-delay: 1.44s; }
+.hw-dot { animation-duration: 0.14s; animation-delay: 1.78s; }
+
+@keyframes szikeHandwrite {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 102;
+  }
+  2% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+}
+
+/* --- 2. Felső görgetésjelző csík --- */
+#scroll-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  z-index: 70;
+  background: linear-gradient(90deg, var(--brand-primary), var(--accent-color));
+  transform-origin: left;
+  transform: scaleX(0);
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* --- 3. Modern lebegő, görgetésre reagáló fejléc --- */
+.floating-nav {
+  background-color: color-mix(in srgb, var(--bg-white) 84%, transparent);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid rgba(15, 37, 68, 0.09);
+  box-shadow: 0 10px 30px -12px rgba(15, 37, 68, 0.14),
+              0 2px 6px -2px rgba(15, 37, 68, 0.06);
+  transition: max-width 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+              padding 0.3s ease,
+              background-color 0.25s ease,
+              box-shadow 0.3s ease,
+              border-color 0.25s ease;
+}
+
+#public-view header.is-scrolled .floating-nav {
+  max-width: 66rem;
+  background-color: color-mix(in srgb, var(--bg-white) 94%, transparent);
+  border-color: var(--brand-primary-border);
+  box-shadow: 0 18px 40px -14px rgba(15, 37, 68, 0.22),
+              0 4px 12px -4px rgba(15, 37, 68, 0.08);
+}
+/* --- 4. Kinetikus görgetősáv --- */
+.kinetic-track {
+  will-change: transform;
+}
+.kinetic-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background-color: var(--accent-color);
+  flex-shrink: 0;
+}
+
+/* --- 5. Biztonságos, lépcsőzetes scroll-reveal (csak ha a JS fut) --- */
+html.js-anim-ready .reveal {
+  opacity: 0;
+  transform: translateY(24px) scale(0.985);
+  transition:
+    opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger-delay, 0ms),
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger-delay, 0ms);
+}
+html.js-anim-ready .reveal.visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+/* A külső fejléc-tartó mindig teljesen átlátszó marad (nincs színtörés a kapszula mellett) */
+#public-view header,
+#public-view header.is-scrolled {
+  background-color: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+}

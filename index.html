@@ -34,6 +34,34 @@
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body class="min-h-screen flex flex-col">
+ <!-- 1. SZIKE Kézírásos Logó Betöltő (Fehér háttér + betűk vonalán futó fekete rajz) -->
+  <div id="szike-preloader" aria-hidden="true">
+    <svg class="preloader-handwrite-svg" viewBox="0 0 360 135" xmlns="http://www.w3.org/2000/svg">
+      <!-- Halvány alapfelirat a háttérben -->
+      <g class="hw-ghost">
+        <path d="M 102 36 C 98 21, 70 20, 60 35 C 51 49, 65 59, 81 65 C 97 72, 100 89, 84 99 C 68 108, 45 102, 43 88" />
+        <path d="M 116 60 Q 137 56, 157 59 L 115 99 Q 138 100, 162 96" />
+        <path d="M 183 58 C 179 72, 175 86, 174 95 C 173 102, 184 102, 195 92" />
+        <path d="M 222 25 C 216 51, 210 75, 205 99" />
+        <path d="M 212 73 C 223 62, 239 54, 246 60 C 252 66, 239 77, 220 79 C 231 85, 238 96, 247 99 C 254 101, 260 96, 266 90" />
+        <path d="M 269 84 C 285 81, 305 73, 305 62 C 305 54, 291 54, 281 64 C 270 76, 270 96, 287 99 C 299 101, 311 95, 321 87" />
+        <path class="hw-dot-shape" d="M 187 41 L 190 42" />
+      </g>
+
+      <!-- Kézírással rárajzolódó fekete vonal -->
+      <g class="hw-ink">
+        <path class="hw-stroke hw-s"   pathLength="100" d="M 102 36 C 98 21, 70 20, 60 35 C 51 49, 65 59, 81 65 C 97 72, 100 89, 84 99 C 68 108, 45 102, 43 88" />
+        <path class="hw-stroke hw-z"   pathLength="100" d="M 116 60 Q 137 56, 157 59 L 115 99 Q 138 100, 162 96" />
+        <path class="hw-stroke hw-i"   pathLength="100" d="M 183 58 C 179 72, 175 86, 174 95 C 173 102, 184 102, 195 92" />
+        <path class="hw-stroke hw-k1"  pathLength="100" d="M 222 25 C 216 51, 210 75, 205 99" />
+        <path class="hw-stroke hw-k2"  pathLength="100" d="M 212 73 C 223 62, 239 54, 246 60 C 252 66, 239 77, 220 79 C 231 85, 238 96, 247 99 C 254 101, 260 96, 266 90" />
+        <path class="hw-stroke hw-e"   pathLength="100" d="M 269 84 C 285 81, 305 73, 305 62 C 305 54, 291 54, 281 64 C 270 76, 270 96, 287 99 C 299 101, 311 95, 321 87" />
+        <path class="hw-stroke hw-dot hw-dot-shape" pathLength="100" d="M 187 41 L 190 42" />
+      </g>
+    </svg>
+  </div>
+  <!-- 2. Görgetési folyamatjelző csík az oldal legtetején -->
+  <div id="scroll-progress-bar" aria-hidden="true"></div>
 
   <!-- =====================================================================
        NYILVÁNOS LÁTOGATÓI OLDAL
@@ -51,72 +79,67 @@
     </div>
 
     <!-- Ragadós Navigáció -->
-    <header class="sticky top-0 z-40 bg-theme-surface/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 py-3 flex items-center justify-between gap-4">
+   <!-- Modern Lebegő Navigáció -->
+   <header class="sticky top-0 z-40 pt-3 sm:pt-4 px-3 sm:px-6 pointer-events-none bg-transparent">
+      <div class="floating-nav pointer-events-auto max-w-6xl mx-auto rounded-2xl sm:rounded-full px-3.5 sm:px-5 py-2.5 flex items-center justify-between gap-3">
         <!-- Logó + Név -->
         <a href="#top" class="flex items-center gap-3 group shrink-0">
-          <div id="nav-logo-container" class="h-11 w-20 rounded-xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden p-1 shadow-xs group-hover:border-theme-primary transition-colors">
-            <!-- Dinamikusan töltődik az app.js-ből (vektoros SVG vagy feltöltött kép) -->
+          <div id="nav-logo-container" class="h-10 w-18 rounded-xl sm:rounded-full bg-white border border-slate-200/90 flex items-center justify-center overflow-hidden px-2 py-1 shadow-xs group-hover:border-theme-primary transition-colors">
+            <!-- Dinamikusan töltődik az app.js-ből -->
           </div>
           <div class="leading-tight">
-            <span class="block font-extrabold text-base sm:text-lg tracking-tight text-theme-dark">SZIKE Egyesület</span>
-            <span class="block text-xs font-medium text-theme-muted">Százhalombatta · Ifjúsági Műhely</span>
+            <span class="block font-extrabold text-sm sm:text-base tracking-tight text-theme-dark">SZIKE Egyesület</span>
+            <span class="block text-[11px] font-medium text-theme-muted">Százhalombatta · Ifjúsági Műhely</span>
           </div>
         </a>
 
         <!-- Élő Műhelytér mini-státusz (desktopon) -->
-        <a href="#muhelyter" id="nav-status-pill" class="hidden xl:inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-theme-soft border border-slate-200 text-xs font-bold text-theme-dark hover:border-theme-primary transition-colors">
+        <a href="#muhelyter" id="nav-status-pill" class="hidden xl:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-theme-soft/90 border border-slate-200/80 text-xs font-bold text-theme-dark hover:border-theme-primary transition-colors">
           <span id="nav-status-dot" class="sonar-dot status-open"></span>
           <span id="nav-status-text">Műhelytér betöltése...</span>
         </a>
 
-        <!-- Desktop menüpontok -->
-        <nav class="hidden md:flex items-center gap-6 text-sm font-semibold text-theme-muted">
-          <a href="#rolunk" class="hover:text-theme-primary transition-colors">Rólunk</a>
-          <a href="#programok" class="hover:text-theme-primary transition-colors">Programok</a>
-          <a href="#tamogatas" class="hover:text-theme-primary transition-colors">Támogatás</a>
-          <a href="#kapcsolat" class="hover:text-theme-primary transition-colors">Kapcsolat</a>
+        <!-- Desktop menüpontok (kapszula hoverrel) -->
+        <nav class="hidden md:flex items-center gap-1 text-sm font-semibold text-theme-muted">
+          <a href="#rolunk" class="px-3.5 py-1.5 rounded-full hover:bg-theme-primary-soft hover:text-theme-primary transition-colors">Rólunk</a>
+          <a href="#programok" class="px-3.5 py-1.5 rounded-full hover:bg-theme-primary-soft hover:text-theme-primary transition-colors">Programok</a>
+          <a href="#tamogatas" class="px-3.5 py-1.5 rounded-full hover:bg-theme-primary-soft hover:text-theme-primary transition-colors">Támogatás</a>
+          <a href="#kapcsolat" class="px-3.5 py-1.5 rounded-full hover:bg-theme-primary-soft hover:text-theme-primary transition-colors">Kapcsolat</a>
         </nav>
 
-        <!-- Akciógombok -->
-        <div class="hidden md:flex items-center gap-2.5">
+        <!-- Akciógomb -->
+        <div class="hidden md:flex items-center gap-2">
           <a href="https://www.facebook.com/SZIKE.Egyesulet.Szazhalombatta" target="_blank" rel="noopener noreferrer"
-             class="btn-outline-theme px-3.5 py-2 rounded-xl text-sm font-semibold inline-flex items-center gap-2">
+             class="btn-primary px-4 py-2 rounded-full text-xs sm:text-sm font-bold inline-flex items-center gap-2">
             <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/></svg>
             Facebook
-          </a>
-          <a href="#admin" class="btn-primary px-3.5 py-2 rounded-xl text-sm font-semibold inline-flex items-center gap-1.5">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
-            Admin
           </a>
         </div>
 
         <!-- Mobil menü gomb -->
-        <button id="mobile-menu-btn" type="button" aria-label="Menü megnyitása" class="md:hidden p-2 rounded-xl border border-slate-200 text-theme-dark hover:bg-theme-soft">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <button id="mobile-menu-btn" type="button" aria-label="Menü megnyitása" class="md:hidden p-2 rounded-xl border border-slate-200/80 bg-white/80 text-theme-dark hover:bg-theme-soft transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
           </svg>
         </button>
       </div>
 
-      <!-- Mobil fiók -->
-      <div id="mobile-menu" class="hidden md:hidden border-t border-slate-200 bg-theme-surface px-4 py-4 space-y-3">
-        <a href="#rolunk" class="mobile-nav-link block py-2 font-semibold text-theme-dark">Rólunk</a>
-        <a href="#programok" class="mobile-nav-link block py-2 font-semibold text-theme-dark">Programok</a>
-        <a href="#tamogatas" class="mobile-nav-link block py-2 font-semibold text-theme-dark">Támogatás & Adó 1%</a>
-        <a href="#kapcsolat" class="mobile-nav-link block py-2 font-semibold text-theme-dark">Kapcsolat</a>
-        <div class="pt-2 flex flex-col gap-2 border-t border-slate-100">
-          <a href="https://www.facebook.com/SZIKE.Egyesulet.Szazhalombatta" target="_blank" rel="noopener noreferrer" class="btn-outline-theme w-full py-2.5 rounded-xl text-center font-semibold text-sm">Facebook oldalunk</a>
-          <a href="#admin" class="mobile-nav-link btn-primary w-full py-2.5 rounded-xl text-center font-semibold text-sm">Admin vezérlőpult</a>
+      <!-- Lebegő mobil fiók -->
+      <div id="mobile-menu" class="hidden md:hidden pointer-events-auto max-w-6xl mx-auto mt-2.5 rounded-3xl floating-nav px-4 py-4 space-y-1.5">
+        <a href="#rolunk" class="mobile-nav-link block px-3.5 py-2.5 rounded-xl font-semibold text-theme-dark hover:bg-theme-primary-soft hover:text-theme-primary transition-colors">Rólunk</a>
+        <a href="#programok" class="mobile-nav-link block px-3.5 py-2.5 rounded-xl font-semibold text-theme-dark hover:bg-theme-primary-soft hover:text-theme-primary transition-colors">Programok</a>
+        <a href="#tamogatas" class="mobile-nav-link block px-3.5 py-2.5 rounded-xl font-semibold text-theme-dark hover:bg-theme-primary-soft hover:text-theme-primary transition-colors">Támogatás & Adó 1%</a>
+        <a href="#kapcsolat" class="mobile-nav-link block px-3.5 py-2.5 rounded-xl font-semibold text-theme-dark hover:bg-theme-primary-soft hover:text-theme-primary transition-colors">Kapcsolat</a>
+        <div class="pt-2.5 mt-1 border-t border-slate-200/70">
+          <a href="https://www.facebook.com/SZIKE.Egyesulet.Szazhalombatta" target="_blank" rel="noopener noreferrer" class="btn-primary w-full py-2.5 rounded-full text-center font-bold text-sm block">
+            Facebook oldalunk
+          </a>
         </div>
       </div>
     </header>
 
     <!-- HERO SZEKCIÓ + ÉLŐ MŰHELYTÉR WIDGET -->
-    <section id="top" class="relative overflow-hidden pt-12 pb-16 sm:pt-16 sm:pb-24">
+    <section id="top" class="relative overflow-hidden -mt-20 pt-32 pb-16 sm:pt-40 sm:pb-24">
       <div class="hero-glow-primary pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full blur-3xl"></div>
       <div class="hero-glow-accent pointer-events-none absolute -bottom-24 -right-24 w-96 h-96 rounded-full blur-3xl"></div>
 
@@ -208,6 +231,26 @@
         </div>
       </div>
     </section>
+    <!-- Görgetésre oldalra csúszó kinetikus sáv -->
+    <div class="kinetic-band border-y border-slate-200/80 bg-theme-dark text-white overflow-hidden select-none py-3.5" aria-hidden="true">
+      <div id="kinetic-track" class="kinetic-track flex items-center gap-8 whitespace-nowrap font-extrabold text-xs sm:text-sm uppercase tracking-[0.22em]">
+        <span>SZIKE Egyesület</span>
+        <span class="kinetic-dot"></span>
+        <span>Százhalombatta</span>
+        <span class="kinetic-dot"></span>
+        <span>Közösség & Programok</span>
+        <span class="kinetic-dot"></span>
+        <span>Önkéntesség & IKSZ</span>
+        <span class="kinetic-dot"></span>
+        <span>Szent István tér 5.</span>
+        <span class="kinetic-dot"></span>
+        <span>SZIKE Egyesület</span>
+        <span class="kinetic-dot"></span>
+        <span>Közösség & Programok</span>
+        <span class="kinetic-dot"></span>
+        <span>Százhalombatta</span>
+      </div>
+    </div>
 
     <!-- RÓLUNK / 3 PILLÉR -->
     <!-- RÓLUNK / 3 PILLÉR (Kurzorra bővülő info boxok) -->
@@ -508,11 +551,12 @@
           <a href="#programok" class="hover:text-white transition-colors">Programok</a>
           <a href="#tamogatas" class="hover:text-white transition-colors">Adó 1%</a>
           <a href="https://www.facebook.com/SZIKE.Egyesulet.Szazhalombatta" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Facebook</a>
-          <a href="#admin" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-colors">Admin belépés</a>
         </div>
       </div>
       <div class="border-t border-white/10 py-4 text-center text-xs text-white/55">
+      <div id="secret-admin-trigger" class="border-t border-white/10 py-4 text-center text-xs text-white/55 select-none">
         © <span id="footer-year">2026</span> SZIKE Egyesület – Százhalombatta. Minden jog fenntartva.
+      </div>
       </div>
     </footer>
   </div>

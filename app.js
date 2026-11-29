@@ -24,6 +24,7 @@ import {
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
+
 // ----------------------------------------------------------------------------
 // 1. FIREBASE KONFIGURÁCIÓ (szike-b4484)
 // ----------------------------------------------------------------------------
@@ -350,13 +351,22 @@ function initThemeEditorListeners() {
 // 6. LOGÓ RENDERELÉS ÉS FELTÖLTÉS (TÖMÖRÍTÉSSEL)
 // ----------------------------------------------------------------------------
 function renderLogos() {
-  const src = state.config.logoDataUrl || LOCAL_LOGO_PATH;
+  if (state.config.logoDataUrl) {
+    try { localStorage.setItem("szike_cached_logo", state.config.logoDataUrl); } catch {}
+  }
+
+  let cachedLogo = "";
+  try { cachedLogo = localStorage.getItem("szike_cached_logo") || ""; } catch {}
+
+  const src = state.config.logoDataUrl || cachedLogo || LOCAL_LOGO_PATH;
   const targets = [
     "nav-logo-container",
     "footer-logo-container",
     "admin-login-logo",
     "admin-sidebar-logo",
-    "admin-logo-preview"
+    "admin-logo-preview",
+    "preloader-logo-ghost",
+    "preloader-logo-reveal"
   ];
 
   targets.forEach((id) => {
@@ -364,6 +374,10 @@ function renderLogos() {
     if (!el) return;
     if (src) {
       el.innerHTML = `<img src="${escapeHtml(src)}" alt="SZIKE Egyesület logó" class="w-full h-full object-contain" />`;
+      const img = el.querySelector("img");
+      img?.addEventListener("error", () => {
+        el.innerHTML = VECTOR_LOGO_SVG;
+      });
     } else {
       el.innerHTML = VECTOR_LOGO_SVG;
     }
@@ -1524,13 +1538,139 @@ function initUIEvents() {
       btn.textContent = "Önkéntes jelentkezés beküldése";
     }
   });
+  // Rejtett Admin nyitás: 5 gyors koppintás a lábléc copyright sorára
+  const secretTrigger = $("secret-admin-trigger");
+  let secretTapCount = 0;
+  let secretTapTimer = null;
+
+  secretTrigger?.addEventListener("click", () => {
+    secretTapCount += 1;
+    clearTimeout(secretTapTimer);
+
+    if (secretTapCount >= 5) {
+      secretTapCount = 0;
+      window.location.hash = "#admin";
+      window.scrollTo({ top: 0 });
+      return;
+    }
+
+    secretTapTimer = setTimeout(() => {
+      secretTapCount = 0;
+    }, 1500);
+  });
+
+  // Rejtett Admin nyitás gépen: Ctrl + Shift + A
+  document.addEventListener("keydown", (e) => {
+    const tag = document.activeElement?.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+
+    if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "a") {
+      e.preventDefault();
+      window.location.hash = "#admin";
+      window.scrollTo({ top: 0 });
+    }
+  });
   // Hash változás figyelése
   window.addEventListener("hashchange", handleRoute);
 }
+// ----------------------------------------------------------------------------
+// 11/B. EXTRA ANIMÁCIÓK (SZIKE PRELOADER + GÖRGETÉSRE REAGÁLÓ EFFEKTEK)
+// ----------------------------------------------------------------------------
+function initExtraAnimations() {
+  // 1. SZIKE Vonalrajzolós Preloader (Admin útvonalon azonnal elrejtjük)
+  const preloader = $("szike-preloader");
+  if (preloader) {
+    const isAdmin = window.location.hash === "#admin";
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+    const dismissPreloader = () => {
+      preloader.classList.add("preloader-done");
+      setTimeout(() => preloader.remove(), 950);
+    };
+
+    if (isAdmin || prefersReduced) {
+      preloader.remove();
+    } else {
+      // Kattintásra azonnal átugorható, egyébként 1.65 mp után finoman felhúzódik
+      preloader.addEventListener("click", dismissPreloader, { once: true });
+      setTimeout(dismissPreloader, 2250);
+    }
+  }
+
+  // 2. Biztonságos lépcsőzetes scroll-reveal aktiválása (csak futó JS mellett!)
+  document.documentElement.classList.add("js-anim-ready");
+  document.querySelectorAll(".grid").forEach((grid) => {
+    grid.querySelectorAll(".reveal").forEach((el, idx) => {
+      el.style.setProperty("--stagger-delay", `${Math.min(idx * 90, 320)}ms`);
+    });
+  });
+
+  // 3. Görgetésre reagáló effektek (progress bar, fejléc, parallax fények, kinetikus sáv)
+  const progressBar = $("scroll-progress-bar");
+  const publicHeader = document.querySelector("#public-view header");
+  const glowPrimary = document.querySelector(".hero-glow-primary");
+  const glowAccent = document.querySelector(".hero-glow-accent");
+  const kineticTrack = $("kinetic-track");
+  const heroCard = $("hero-status-card");
+
+  let ticking = false;
+
+  const updateOnScroll = () => {
+    const scrollY = window.scrollY || 0;
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const ratio = Math.min(1, Math.max(0, scrollY / maxScroll));
+
+    // Felső csík
+    if (progressBar) {
+      progressBar.style.transform = `scaleX(${ratio})`;
+    }
+
+    // Fejléc árnyék
+    if (publicHeader) {
+      publicHeader.classList.toggle("is-scrolled", scrollY > 36);
+    }
+
+    // Parallax fények + Hero kártya finom elmozdulás (desktopon)
+    if (window.innerWidth >= 768) {
+      if (glowPrimary) glowPrimary.style.transform = `translate3d(0, ${scrollY * 0.18}px, 0)`;
+      if (glowAccent) glowAccent.style.transform = `translate3d(0, ${scrollY * -0.14}px, 0)`;
+      if (heroCard && scrollY < 700) {
+        heroCard.style.transform = `translate3d(0, ${scrollY * -0.05}px, 0)`;
+      }
+    }
+
+    // Kinetikus sáv oldalra csúsztatása közvetlenül a görgetéssel
+    if (kineticTrack) {
+      const shift = -(scrollY * 0.35) % 420;
+      kineticTrack.style.transform = `translate3d(${shift}px, 0, 0)`;
+    }
+
+    ticking = false;
+  };
+
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (!ticking) {
+        window.requestAnimationFrame(updateOnScroll);
+        ticking = true;
+      }
+    },
+    { passive: true }
+  );
+
+  updateOnScroll();
+}
 // ----------------------------------------------------------------------------
 // 12. INDÍTÁS
 // ----------------------------------------------------------------------------
+applyThemeToDOM(DEFAULT_THEME);
+renderLogos();
+initExtraAnimations();
+initUIEvents();
+startPublicListeners();
+handleRoute();
+initExtraAnimations();
 initUIEvents();
 applyThemeToDOM(DEFAULT_THEME);
 renderLogos();
