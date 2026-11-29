@@ -477,13 +477,21 @@ function renderSiteConfig() {
   applyThemeToDOM(cfg.theme);
   renderLogos();
 
-  // Közlemény sáv
+  // Közlemény sáv (lebegő kapszula + dinamikus Hero térköz)
   const bar = $("announcement-bar");
-  if (cfg.announcementActive && cfg.announcementText?.trim()) {
-    $("announcement-text").textContent = cfg.announcementText.trim();
+  const cleanAnnouncement = (cfg.announcementText || "").trim();
+  const shouldShowAnnouncement =
+    Boolean(cfg.announcementActive) &&
+    Boolean(cleanAnnouncement) &&
+    cleanAnnouncement !== state.dismissedAnnouncement;
+
+  if (bar && shouldShowAnnouncement) {
+    $("announcement-text").textContent = cleanAnnouncement;
     bar.classList.remove("hidden");
-  } else {
+    document.body.classList.add("has-announcement");
+  } else if (bar) {
     bar.classList.add("hidden");
+    document.body.classList.remove("has-announcement");
   }
 
   // Fejléc mini státusz
@@ -517,7 +525,64 @@ function renderSiteConfig() {
   // Admin űrlap mezők szinkronizálása
   syncAdminConfigForms();
 }
+let countdownIntervalId = null;
 
+function parseEventStartDate(ev) {
+  if (!ev?.date) return null;
+  const parts = ev.date.split("-").map(Number);
+  if (parts.length !== 3 || parts.some(Number.isNaN)) return null;
+
+  let hours = 14;
+  let minutes = 0;
+  const timeMatch = String(ev.time || "").match(/(\d{1,2})\s*[:.]\s*(\d{2})/);
+  if (timeMatch) {
+    hours = Math.min(23, Math.max(0, Number(timeMatch[1])));
+    minutes = Math.min(59, Math.max(0, Number(timeMatch[2])));
+  }
+
+  return new Date(parts[0], parts[1] - 1, parts[2], hours, minutes, 0);
+}
+
+function getEventCountdownText(ev, isNearest = false) {
+  const start = parseEventStartDate(ev);
+  if (!start) return null;
+
+  const diffMs = start.getTime() - Date.now();
+  // Ha már több mint 3 órája elkezdődött, nem mutatunk visszaszámlálót
+  if (diffMs < -3 * 60 * 60 * 1000) return null;
+  if (diffMs <= 0) return "Épp most zajlik!";
+
+  const totalMinutes = Math.floor(diffMs / 60000);
+  const days = Math.floor(totalMinutes / (60 * 24));
+  const hours = Math.floor((totalMinutes % (60 * 24)) / 60);
+  const minutes = totalMinutes % 60;
+
+  if (days >= 1) {
+    return isNearest
+      ? `Következő · ${days} nap ${hours} óra múlva`
+      : `${days} nap múlva`;
+  }
+  if (hours >= 1) {
+    return isNearest
+      ? `Következő · ${hours} óra ${minutes} perc múlva`
+      : `${hours} óra múlva`;
+  }
+  return `Már csak ${Math.max(1, minutes)} perc!`;
+}
+
+function refreshCountdownBadges() {
+  document.querySelectorAll("[data-countdown-event]").forEach((el) => {
+    const ev = state.publicEvents.find((item) => item.id === el.dataset.countdownEvent);
+    if (!ev) return;
+    const isNearest = el.dataset.countdownNearest === "true";
+    const text = getEventCountdownText(ev, isNearest);
+    if (text) {
+      el.textContent = text;
+    } else {
+      el.closest(".countdown-wrap")?.remove();
+    }
+  });
+}
 function renderPublicEvents() {
   $("events-loading")?.classList.add("hidden");
   const grid = $("events-grid");
@@ -545,6 +610,12 @@ function renderPublicEvents() {
   empty.classList.add("hidden");
   grid.classList.remove("hidden");
 
+  const nowMs = Date.now();
+  const nearestUpcoming = filtered.find((ev) => {
+    const start = parseEventStartDate(ev);
+    return start && start.getTime() > nowMs - 3 * 60 * 60 * 1000;
+  });
+
   grid.innerHTML = filtered
     .map((ev) => {
       const cap = Number(ev.capacity) || 0;
@@ -552,8 +623,19 @@ function renderPublicEvents() {
       const isFull = cap > 0 && reg >= cap;
       const spotsText = cap > 0 ? (isFull ? "Betelt" : `${Math.max(0, cap - reg)} szabad hely`) : "Szabadon látogatható";
 
+      const isNearest = Boolean(nearestUpcoming && nearestUpcoming.id === ev.id);
+      const countdownText = getEventCountdownText(ev, isNearest);
+      const countdownHtml = countdownText
+        ? `<div class="countdown-wrap">
+             <span class="${isNearest ? "countdown-pill-next" : "countdown-pill-subtle"}">
+               ${isNearest ? `<span class="countdown-live-dot"></span>` : "⏱️"}
+               <span data-countdown-event="${escapeHtml(ev.id)}" data-countdown-nearest="${isNearest}">${escapeHtml(countdownText)}</span>
+             </span>
+           </div>`
+        : "";
+
       return `
-        <article class="theme-card rounded-3xl p-6 flex flex-col justify-between gap-5">
+        <article class="theme-card rounded-3xl p-6 flex flex-col justify-between gap-5 ${isNearest ? "ring-2 ring-amber-400/50" : ""}">
           <div class="space-y-3">
             <div class="flex items-center justify-between gap-2">
               <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-theme-primary-soft text-theme-primary">
@@ -563,6 +645,8 @@ function renderPublicEvents() {
                 ${escapeHtml(spotsText)}
               </span>
             </div>
+
+            ${countdownHtml}
 
             <h3 class="text-xl font-extrabold text-theme-dark leading-snug">${escapeHtml(ev.title)}</h3>
             <p class="text-sm text-theme-muted line-clamp-3 leading-relaxed">${escapeHtml(ev.description)}</p>
@@ -590,6 +674,10 @@ function renderPublicEvents() {
     })
     .join("");
 
+  if (!countdownIntervalId) {
+    countdownIntervalId = setInterval(refreshCountdownBadges, 30000);
+  }
+
   grid.querySelectorAll("[data-open-event]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const ev = state.publicEvents.find((item) => item.id === btn.dataset.openEvent);
@@ -598,7 +686,144 @@ function renderPublicEvents() {
   });
 }
 
+let activeModalEvent = null;
+
+function parseEventDateRange(ev) {
+  const start = parseEventStartDate(ev);
+  if (!start) return null;
+
+  const matches = [...String(ev.time || "").matchAll(/(\d{1,2})\s*[:.]\s*(\d{2})/g)];
+  let end = new Date(start.getTime() + 2 * 60 * 60 * 1000); // Alapértelmezett: +2 óra
+
+  if (matches.length >= 2) {
+    const endH = Math.min(23, Math.max(0, Number(matches[1][1])));
+    const endM = Math.min(59, Math.max(0, Number(matches[1][2])));
+    const candidate = new Date(
+      start.getFullYear(),
+      start.getMonth(),
+      start.getDate(),
+      endH,
+      endM,
+      0
+    );
+    if (candidate.getTime() > start.getTime()) {
+      end = candidate;
+    }
+  }
+
+  return { start, end };
+}
+
+function toCalendarUtc(date) {
+  return date.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+}
+
+function getEventShareUrl(ev) {
+  return `${window.location.origin}${window.location.pathname}#program=${encodeURIComponent(ev.id)}`;
+}
+
+function buildGoogleCalendarUrl(ev) {
+  const range = parseEventDateRange(ev);
+  if (!range) return "#";
+
+  const params = new URLSearchParams({
+    action: "TEMPLATE",
+    text: `SZIKE – ${ev.title || "Program"}`,
+    dates: `${toCalendarUtc(range.start)}/${toCalendarUtc(range.end)}`,
+    details: `${ev.description || ""}\n\nRészletek és jelentkezés: ${getEventShareUrl(ev)}`.trim(),
+    location: ev.location || "Barátság Művelődési Központ, 2440 Százhalombatta, Szent István tér 5."
+  });
+
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
+}
+
+function downloadEventIcs(ev) {
+  const range = parseEventDateRange(ev);
+  if (!range) {
+    showToast("Ehhez a programhoz még nincs pontos dátum megadva.", "info");
+    return;
+  }
+
+  const escapeIcs = (str = "") =>
+    String(str)
+      .replaceAll("\\", "\\\\")
+      .replaceAll("\r\n", "\\n")
+      .replaceAll("\n", "\\n")
+      .replaceAll(",", "\\,")
+      .replaceAll(";", "\\;");
+
+  const location = ev.location || "Barátság Művelődési Központ, 2440 Százhalombatta, Szent István tér 5.";
+  const desc = `${ev.description || ""}\n\nRészletek: ${getEventShareUrl(ev)}`.trim();
+
+  const icsLines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//SZIKE Egyesulet//Szazhalombatta//HU",
+    "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH",
+    "BEGIN:VEVENT",
+    `UID:${ev.id}@szike-batta`,
+    `DTSTAMP:${toCalendarUtc(new Date())}`,
+    `DTSTART:${toCalendarUtc(range.start)}`,
+    `DTEND:${toCalendarUtc(range.end)}`,
+    `SUMMARY:${escapeIcs(`SZIKE – ${ev.title || "Program"}`)}`,
+    `DESCRIPTION:${escapeIcs(desc)}`,
+    `LOCATION:${escapeIcs(location)}`,
+    "END:VEVENT",
+    "END:VCALENDAR"
+  ];
+
+  const blob = new Blob([icsLines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const safeName = (ev.title || "szike-program")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${safeName || "szike-program"}.ics`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  showToast("Naptárfájl (.ics) letöltve!", "success");
+}
+
+async function shareEvent(ev) {
+  const url = getEventShareUrl(ev);
+  const dateText = `${formatDateHu(ev.date)}${ev.time ? " · " + ev.time : ""}`;
+  const shareData = {
+    title: `SZIKE – ${ev.title}`,
+    text: `${ev.title} (${dateText}) – Gyere el te is a SZIKE Ifjúsági Műhely programjára!`,
+    url
+  };
+
+  if (navigator.share) {
+    try {
+      await navigator.share(shareData);
+      return;
+    } catch (err) {
+      if (err?.name === "AbortError") return; // A felhasználó bezárta a megosztó ablakot
+    }
+  }
+
+  await copyText(`${shareData.text}\n${url}`, "Program linkje a vágólapra másolva!");
+}
+
+function checkSharedEventHash() {
+  if (!window.location.hash.startsWith("#program=")) return;
+  const targetId = decodeURIComponent(window.location.hash.slice("#program=".length));
+  const ev = state.publicEvents.find((item) => item.id === targetId);
+  if (ev) {
+    openEventModal(ev);
+  }
+}
+
 function openEventModal(ev) {
+  activeModalEvent = ev;
   const cap = Number(ev.capacity) || 0;
   const reg = Number(ev.registeredCount) || 0;
   const isFull = cap > 0 && reg >= cap;
@@ -610,6 +835,14 @@ function openEventModal(ev) {
   $("modal-event-spots").textContent = cap > 0 ? `${Math.max(0, cap - reg)} / ${cap} szabad` : "Korlátlan férőhely";
   $("modal-event-description").textContent = ev.description || "";
   $("reg-event-id").value = ev.id;
+
+  // Google Naptár gomb frissítése
+  const gcalBtn = $("modal-gcal-btn");
+  if (gcalBtn) {
+    const gcalUrl = buildGoogleCalendarUrl(ev);
+    gcalBtn.href = gcalUrl;
+    gcalBtn.classList.toggle("hidden", gcalUrl === "#");
+  }
 
   $("reg-form").reset();
   if (isFull) {
@@ -624,8 +857,13 @@ function openEventModal(ev) {
 }
 
 function closeEventModal() {
+  activeModalEvent = null;
   $("event-modal").classList.add("hidden");
+  if (window.location.hash.startsWith("#program=")) {
+    history.replaceState(null, "", window.location.pathname + window.location.search);
+  }
 }
+
 function populateVolunteerEventSelect() {
   const select = $("vol-event");
   if (!select) return;
@@ -1088,6 +1326,7 @@ function startPublicListeners() {
     (snap) => {
       state.publicEvents = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
       renderPublicEvents();
+      checkSharedEventHash();
     },
     (err) => {
       console.error("public events listener hiba:", err);
@@ -1142,6 +1381,7 @@ function handleRoute() {
   } else {
     $("admin-view").classList.add("hidden");
     $("public-view").classList.remove("hidden");
+    checkSharedEventHash();
   }
 }
 
@@ -1185,6 +1425,13 @@ function initUIEvents() {
   // Mobil menü nyitás, zárás és mellékattintás kezelése
   const mobileMenuBtn = $("mobile-menu-btn");
   const mobileMenu = $("mobile-menu");
+
+  // Közlemény sáv bezárása
+  $("announcement-close-btn")?.addEventListener("click", () => {
+    state.dismissedAnnouncement = (state.config.announcementText || "").trim();
+    $("announcement-bar")?.classList.add("hidden");
+    document.body.classList.remove("has-announcement");
+  });
 
   if (mobileMenuBtn && mobileMenu) {
     mobileMenuBtn.addEventListener("click", (e) => {
@@ -1256,6 +1503,13 @@ function initUIEvents() {
       state.activeCategory = btn.dataset.category;
       renderPublicEvents();
     });
+  });
+
+  $("modal-ics-btn")?.addEventListener("click", () => {
+    if (activeModalEvent) downloadEventIcs(activeModalEvent);
+  });
+  $("modal-share-btn")?.addEventListener("click", () => {
+    if (activeModalEvent) shareEvent(activeModalEvent);
   });
 
   // Program részletek modal bezárás + Jelentkezés beküldés
@@ -1624,6 +1878,31 @@ function initExtraAnimations() {
   const glowAccent = document.querySelector(".hero-glow-accent");
   const kineticTrack = $("kinetic-track");
   const heroCard = $("hero-status-card");
+  const spySections = ["rolunk", "programok", "tamogatas", "kapcsolat"]
+      .map((id) => $(id))
+      .filter(Boolean);
+  const spyLinks = document.querySelectorAll('#public-view header nav a[href^="#"], #mobile-menu a.mobile-nav-link[href^="#"]');
+
+  const updateScrollSpy = (scrollY) => {
+      let activeId = "";
+  const nearBottom = window.innerHeight + scrollY >= document.documentElement.scrollHeight - 40;
+
+      if (nearBottom && spySections.length > 0) {
+        activeId = spySections[spySections.length - 1].id;
+      } else if (scrollY > 240) {
+        const triggerLine = scrollY + 190;
+        for (const sec of spySections) {
+          if (sec.offsetTop <= triggerLine) {
+            activeId = sec.id;
+          }
+        }
+      }
+
+      spyLinks.forEach((link) => {
+  const isMatch = activeId && link.getAttribute("href") === `#${activeId}`;
+        link.classList.toggle("nav-link-active", Boolean(isMatch));
+      });
+    };
 
   let ticking = false;
 
@@ -1641,6 +1920,8 @@ function initExtraAnimations() {
     if (publicHeader) {
       publicHeader.classList.toggle("is-scrolled", scrollY > 36);
     }
+    // Scroll-Spy: aktív menüpont frissítése
+    updateScrollSpy(scrollY);
 
     // Parallax fények + Hero kártya finom elmozdulás (desktopon)
     if (window.innerWidth >= 768) {

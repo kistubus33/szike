@@ -69,18 +69,23 @@
   <div id="public-view" class="flex-1 flex flex-col">
 
     <!-- Opcionális Kiemelt Közlemény Sáv (Adminból ki/be kapcsolható) -->
-    <div id="announcement-bar" class="hidden bg-theme-accent-soft border-b border-theme-accent text-theme-dark text-sm">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-center gap-2 text-center font-semibold">
-        <svg class="w-4 h-4 shrink-0 text-theme-primary" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" />
-        </svg>
-        <span id="announcement-text"></span>
-      </div>
-    </div>
+   
 
     <!-- Ragadós Navigáció -->
    <!-- Modern Lebegő Navigáció (Mobilon is fix arányokkal) -->
-    <header class="sticky top-0 z-40 pt-3 sm:pt-4 px-3 sm:px-6 pointer-events-none bg-transparent">
+    <header class="fixed top-0 left-0 right-0 z-40 pt-3 sm:pt-4 px-3 sm:px-6 pointer-events-none bg-transparent">
+      <!-- Lebegő Kiemelt Közlemény Sáv (Adminból ki/be kapcsolható) -->
+      <div id="announcement-bar" class="hidden floating-announcement pointer-events-auto max-w-6xl mx-auto mb-2 rounded-2xl sm:rounded-full px-3.5 sm:px-5 py-2 text-xs sm:text-sm font-bold text-theme-dark">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0 sm:mx-auto">
+            <span class="announcement-pulse-dot shrink-0"></span>
+            <span id="announcement-text" class="leading-snug text-left sm:text-center"></span>
+          </div>
+          <button id="announcement-close-btn" type="button" aria-label="Közlemény bezárása" class="shrink-0 w-6 h-6 rounded-full hover:bg-black/10 flex items-center justify-center text-theme-dark/70 hover:text-theme-dark transition-colors">
+            ✕
+          </button>
+        </div>
+      </div>
       <div class="floating-nav pointer-events-auto max-w-6xl mx-auto rounded-2xl sm:rounded-full px-3 sm:px-5 py-2 sm:py-2.5 flex items-center justify-between gap-2.5 sm:gap-3">
         <!-- Logó + Név -->
         <a href="#top" class="flex items-center gap-2.5 sm:gap-3 group min-w-0 flex-1 md:flex-initial">
@@ -139,7 +144,7 @@
     </header>
 
     <!-- HERO SZEKCIÓ + ÉLŐ MŰHELYTÉR WIDGET -->
-    <section id="top" class="relative overflow-hidden -mt-20 pt-32 pb-16 sm:pt-40 sm:pb-24">
+    <section id="top" class="relative overflow-hidden pt-28 pb-16 sm:pt-36 sm:pb-24">
       <div class="hero-glow-primary pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full blur-3xl"></div>
       <div class="hero-glow-accent pointer-events-none absolute -bottom-24 -right-24 w-96 h-96 rounded-full blur-3xl"></div>
 
@@ -1120,6 +1125,33 @@
         </div>
 
         <p id="modal-event-description" class="text-sm text-theme-muted leading-relaxed whitespace-pre-line"></p>
+
+        <!-- 1 kattintásos Naptárba mentés + Megosztás -->
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <a id="modal-gcal-btn" href="#" target="_blank" rel="noopener noreferrer"
+             class="btn-outline-theme px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            Google Naptár
+          </a>
+
+          <button id="modal-ics-btn" type="button"
+                  class="btn-outline-theme px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Apple / .ics
+          </button>
+
+          <button id="modal-share-btn" type="button"
+                  class="btn-outline-theme px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 sm:ml-auto">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+            </svg>
+            Megosztás
+          </button>
+        </div>
 
         <div id="reg-full-notice" class="hidden p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-sm font-bold text-center">
           Erre a programra jelenleg betelt minden szabad hely.
