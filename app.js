@@ -1639,11 +1639,7 @@ function initExtraAnimations() {
       }
     }
 
-    // Kinetikus sáv oldalra csúsztatása közvetlenül a görgetéssel
-    if (kineticTrack) {
-      const shift = -(scrollY * 0.35) % 420;
-      kineticTrack.style.transform = `translate3d(${shift}px, 0, 0)`;
-    }
+
 
     ticking = false;
   };
@@ -1660,6 +1656,58 @@ function initExtraAnimations() {
   );
 
   updateOnScroll();
+  // 4. Folyamatosan futó, görgetésre gyorsuló / irányt váltó kinetikus sáv
+  if (kineticTrack && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const firstGroup = kineticTrack.querySelector(".kinetic-group");
+    if (firstGroup) {
+      // Széles monitorokon se maradjon üres rés: automatikus 3. másolat
+      if (kineticTrack.children.length < 3) {
+        kineticTrack.appendChild(firstGroup.cloneNode(true));
+      }
+
+      let offset = 0;
+      let scrollVelocity = 0;
+      let lastScrollY = window.scrollY || 0;
+      let lastTime = performance.now();
+      const baseSpeed = 45; // Alap folyamatos sebesség (px / mp)
+
+      window.addEventListener(
+        "scroll",
+        () => {
+          const currentY = window.scrollY || 0;
+          const deltaY = currentY - lastScrollY;
+          lastScrollY = currentY;
+          // Lefelé görgetve rágyorsít, felfelé görgetve simán visszafordítja
+          scrollVelocity = Math.max(-900, Math.min(900, scrollVelocity + deltaY * 9));
+        },
+        { passive: true }
+      );
+
+      const animateKinetic = (now) => {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        const groupWidth = firstGroup.getBoundingClientRect().width;
+        if (groupWidth > 0) {
+          offset -= (baseSpeed + scrollVelocity) * dt;
+
+          // Sima lecsengés vissza az alap sebességre
+          scrollVelocity *= Math.pow(0.9, dt * 60);
+          if (Math.abs(scrollVelocity) < 0.5) scrollVelocity = 0;
+
+          // Ugrásmentes körbefordulás mindkét irányban
+          while (offset <= -groupWidth) offset += groupWidth;
+          while (offset > 0) offset -= groupWidth;
+
+          kineticTrack.style.transform = `translate3d(${offset}px, 0, 0)`;
+        }
+
+        window.requestAnimationFrame(animateKinetic);
+      };
+
+      window.requestAnimationFrame(animateKinetic);
+    }
+  }
 }
 // ----------------------------------------------------------------------------
 // 12. INDÍTÁS

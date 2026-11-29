@@ -79,36 +79,36 @@
     </div>
 
     <!-- Ragadós Navigáció -->
-   <!-- Modern Lebegő Navigáció -->
-   <header class="sticky top-0 z-40 pt-3 sm:pt-4 px-3 sm:px-6 pointer-events-none bg-transparent">
-      <div class="floating-nav pointer-events-auto max-w-6xl mx-auto rounded-2xl sm:rounded-full px-3.5 sm:px-5 py-2.5 flex items-center justify-between gap-3">
+   <!-- Modern Lebegő Navigáció (Mobilon is fix arányokkal) -->
+    <header class="sticky top-0 z-40 pt-3 sm:pt-4 px-3 sm:px-6 pointer-events-none bg-transparent">
+      <div class="floating-nav pointer-events-auto max-w-6xl mx-auto rounded-2xl sm:rounded-full px-3 sm:px-5 py-2 sm:py-2.5 flex items-center justify-between gap-2.5 sm:gap-3">
         <!-- Logó + Név -->
-        <a href="#top" class="flex items-center gap-3 group shrink-0">
-          <div id="nav-logo-container" class="h-10 w-18 rounded-xl sm:rounded-full bg-white border border-slate-200/90 flex items-center justify-center overflow-hidden px-2 py-1 shadow-xs group-hover:border-theme-primary transition-colors">
+        <a href="#top" class="flex items-center gap-2.5 sm:gap-3 group min-w-0 flex-1 md:flex-initial">
+          <div id="nav-logo-container" class="h-9 w-14 sm:h-10 sm:w-20 shrink-0 rounded-xl sm:rounded-full bg-white border border-slate-200/90 flex items-center justify-center overflow-hidden px-1.5 py-1 shadow-xs group-hover:border-theme-primary transition-colors">
             <!-- Dinamikusan töltődik az app.js-ből -->
           </div>
-          <div class="leading-tight">
-            <span class="block font-extrabold text-sm sm:text-base tracking-tight text-theme-dark">SZIKE Egyesület</span>
-            <span class="block text-[11px] font-medium text-theme-muted">Százhalombatta · Ifjúsági Műhely</span>
+          <div class="min-w-0 leading-tight">
+            <span class="block font-extrabold text-sm sm:text-base tracking-tight text-theme-dark truncate">SZIKE Egyesület</span>
+            <span class="block text-[11px] font-medium text-theme-muted truncate">Százhalombatta · Ifjúsági Műhely</span>
           </div>
         </a>
 
         <!-- Élő Műhelytér mini-státusz (desktopon) -->
-        <a href="#muhelyter" id="nav-status-pill" class="hidden xl:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-theme-soft/90 border border-slate-200/80 text-xs font-bold text-theme-dark hover:border-theme-primary transition-colors">
+        <a href="#muhelyter" id="nav-status-pill" class="hidden xl:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-theme-soft/90 border border-slate-200/80 text-xs font-bold text-theme-dark hover:border-theme-primary transition-colors shrink-0">
           <span id="nav-status-dot" class="sonar-dot status-open"></span>
           <span id="nav-status-text">Műhelytér betöltése...</span>
         </a>
 
-        <!-- Desktop menüpontok (kapszula hoverrel) -->
-        <nav class="hidden md:flex items-center gap-1 text-sm font-semibold text-theme-muted">
+        <!-- Desktop menüpontok -->
+        <nav class="hidden md:flex items-center gap-1 text-sm font-semibold text-theme-muted shrink-0">
           <a href="#rolunk" class="px-3.5 py-1.5 rounded-full hover:bg-theme-primary-soft hover:text-theme-primary transition-colors">Rólunk</a>
           <a href="#programok" class="px-3.5 py-1.5 rounded-full hover:bg-theme-primary-soft hover:text-theme-primary transition-colors">Programok</a>
           <a href="#tamogatas" class="px-3.5 py-1.5 rounded-full hover:bg-theme-primary-soft hover:text-theme-primary transition-colors">Támogatás</a>
           <a href="#kapcsolat" class="px-3.5 py-1.5 rounded-full hover:bg-theme-primary-soft hover:text-theme-primary transition-colors">Kapcsolat</a>
         </nav>
 
-        <!-- Akciógomb -->
-        <div class="hidden md:flex items-center gap-2">
+        <!-- Akciógomb (desktop) -->
+        <div class="hidden md:flex items-center gap-2 shrink-0">
           <a href="https://www.facebook.com/SZIKE.Egyesulet.Szazhalombatta" target="_blank" rel="noopener noreferrer"
              class="btn-primary px-4 py-2 rounded-full text-xs sm:text-sm font-bold inline-flex items-center gap-2">
             <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/></svg>
@@ -116,8 +116,8 @@
           </a>
         </div>
 
-        <!-- Mobil menü gomb -->
-        <button id="mobile-menu-btn" type="button" aria-label="Menü megnyitása" class="md:hidden p-2 rounded-xl border border-slate-200/80 bg-white/80 text-theme-dark hover:bg-theme-soft transition-colors">
+        <!-- Mobil menü gomb (fix méret, sosem nyomódik ki) -->
+        <button id="mobile-menu-btn" type="button" aria-label="Menü megnyitása" class="md:hidden shrink-0 w-10 h-10 rounded-xl border border-slate-200/80 bg-white/90 text-theme-dark hover:bg-theme-soft flex items-center justify-center transition-colors">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
           </svg>
@@ -125,13 +125,13 @@
       </div>
 
       <!-- Lebegő mobil fiók -->
-      <div id="mobile-menu" class="hidden md:hidden pointer-events-auto max-w-6xl mx-auto mt-2.5 rounded-3xl floating-nav px-4 py-4 space-y-1.5">
-        <a href="#rolunk" class="mobile-nav-link block px-3.5 py-2.5 rounded-xl font-semibold text-theme-dark hover:bg-theme-primary-soft hover:text-theme-primary transition-colors">Rólunk</a>
-        <a href="#programok" class="mobile-nav-link block px-3.5 py-2.5 rounded-xl font-semibold text-theme-dark hover:bg-theme-primary-soft hover:text-theme-primary transition-colors">Programok</a>
-        <a href="#tamogatas" class="mobile-nav-link block px-3.5 py-2.5 rounded-xl font-semibold text-theme-dark hover:bg-theme-primary-soft hover:text-theme-primary transition-colors">Támogatás & Adó 1%</a>
-        <a href="#kapcsolat" class="mobile-nav-link block px-3.5 py-2.5 rounded-xl font-semibold text-theme-dark hover:bg-theme-primary-soft hover:text-theme-primary transition-colors">Kapcsolat</a>
+      <div id="mobile-menu" class="hidden md:hidden pointer-events-auto max-w-6xl mx-auto mt-2 rounded-2xl floating-nav px-3.5 py-3.5 space-y-1">
+        <a href="#rolunk" class="mobile-nav-link block px-3.5 py-2.5 rounded-xl font-semibold text-sm text-theme-dark hover:bg-theme-primary-soft hover:text-theme-primary transition-colors">Rólunk</a>
+        <a href="#programok" class="mobile-nav-link block px-3.5 py-2.5 rounded-xl font-semibold text-sm text-theme-dark hover:bg-theme-primary-soft hover:text-theme-primary transition-colors">Programok</a>
+        <a href="#tamogatas" class="mobile-nav-link block px-3.5 py-2.5 rounded-xl font-semibold text-sm text-theme-dark hover:bg-theme-primary-soft hover:text-theme-primary transition-colors">Támogatás & Adó 1%</a>
+        <a href="#kapcsolat" class="mobile-nav-link block px-3.5 py-2.5 rounded-xl font-semibold text-sm text-theme-dark hover:bg-theme-primary-soft hover:text-theme-primary transition-colors">Kapcsolat</a>
         <div class="pt-2.5 mt-1 border-t border-slate-200/70">
-          <a href="https://www.facebook.com/SZIKE.Egyesulet.Szazhalombatta" target="_blank" rel="noopener noreferrer" class="btn-primary w-full py-2.5 rounded-full text-center font-bold text-sm block">
+          <a href="https://www.facebook.com/SZIKE.Egyesulet.Szazhalombatta" target="_blank" rel="noopener noreferrer" class="btn-primary w-full py-2.5 rounded-xl text-center font-bold text-sm block">
             Facebook oldalunk
           </a>
         </div>
@@ -231,25 +231,39 @@
         </div>
       </div>
     </section>
-    <!-- Görgetésre oldalra csúszó kinetikus sáv -->
+   <!-- Folyamatosan úszó, görgetésre gyorsuló / irányt váltó kinetikus sáv -->
     <div class="kinetic-band border-y border-slate-200/80 bg-theme-dark text-white overflow-hidden select-none py-3.5" aria-hidden="true">
-      <div id="kinetic-track" class="kinetic-track flex items-center gap-8 whitespace-nowrap font-extrabold text-xs sm:text-sm uppercase tracking-[0.22em]">
-        <span>SZIKE Egyesület</span>
-        <span class="kinetic-dot"></span>
-        <span>Százhalombatta</span>
-        <span class="kinetic-dot"></span>
-        <span>Közösség & Programok</span>
-        <span class="kinetic-dot"></span>
-        <span>Önkéntesség & IKSZ</span>
-        <span class="kinetic-dot"></span>
-        <span>Szent István tér 5.</span>
-        <span class="kinetic-dot"></span>
-        <span>SZIKE Egyesület</span>
-        <span class="kinetic-dot"></span>
-        <span>Közösség & Programok</span>
-        <span class="kinetic-dot"></span>
-        <span>Százhalombatta</span>
+      <div id="kinetic-track" class="kinetic-track font-extrabold text-xs sm:text-sm uppercase tracking-[0.22em]">
+        <div class="kinetic-group">
+          <span>SZIKE Egyesület</span>
+          <span class="kinetic-dot"></span>
+          <span>Ifjúsági Műhely</span>
+          <span class="kinetic-dot"></span>
+          <span>Százhalombatta</span>
+          <span class="kinetic-dot"></span>
+          <span>Közösség & Programok</span>
+          <span class="kinetic-dot"></span>
+          <span>Önkéntesség & IKSZ</span>
+          <span class="kinetic-dot"></span>
+          <span>Szent István tér 5.</span>
+          <span class="kinetic-dot"></span>
+        </div>
+        <div class="kinetic-group" aria-hidden="true">
+          <span>SZIKE Egyesület</span>
+          <span class="kinetic-dot"></span>
+          <span>Ifjúsági Műhely</span>
+          <span class="kinetic-dot"></span>
+          <span>Százhalombatta</span>
+          <span class="kinetic-dot"></span>
+          <span>Közösség & Programok</span>
+          <span class="kinetic-dot"></span>
+          <span>Önkéntesség & IKSZ</span>
+          <span class="kinetic-dot"></span>
+          <span>Szent István tér 5.</span>
+          <span class="kinetic-dot"></span>
+        </div>
       </div>
+    </div>
     </div>
 
     <!-- RÓLUNK / 3 PILLÉR -->

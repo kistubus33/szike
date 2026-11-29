@@ -562,10 +562,22 @@ input[type="color"].color-swatch::-webkit-color-swatch {
   box-shadow: 0 18px 40px -14px rgba(15, 37, 68, 0.22),
               0 4px 12px -4px rgba(15, 37, 68, 0.08);
 }
-/* --- 4. Kinetikus görgetősáv --- */
+/* --- 4. Folyamatos, görgetésre reagáló kinetikus sáv --- */
 .kinetic-track {
+  display: flex;
+  width: max-content;
   will-change: transform;
 }
+
+.kinetic-group {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  padding-right: 2rem;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 .kinetic-dot {
   width: 6px;
   height: 6px;
@@ -573,7 +585,6 @@ input[type="color"].color-swatch::-webkit-color-swatch {
   background-color: var(--accent-color);
   flex-shrink: 0;
 }
-
 /* --- 5. Biztonságos, lépcsőzetes scroll-reveal (csak ha a JS fut) --- */
 html.js-anim-ready .reveal {
   opacity: 0;
